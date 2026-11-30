@@ -13,7 +13,7 @@ FROM mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791c
 
 # Same Ubuntu release as the Playwright image above (noble), so the browser builds
 # copied across find the libraries they were built against.
-FROM ubuntu:24.04@sha256:2198e4c65076e9cb0b3d695219df667c0e3b0072da64ca3c2648aca17dcecaf5
+FROM ubuntu:24.04@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
