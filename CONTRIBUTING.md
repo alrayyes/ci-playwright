@@ -74,8 +74,10 @@ The first `bun run lint:mechanics` downloads ltex-ls-plus, which is about
 The pre-push hook runs it only on the Markdown in your push, and on all of it
 when `.ltex.json` or `scripts/lint-mechanics.sh` changed. CI, and
 `bun run lint:mechanics` by hand, check every document.
-Vale fetches its style packages into `styles/` on first run; both of those
-directories are gitignored.
+`scripts/vale.sh` runs Vale from a
+[container image](https://github.com/alrayyes/vale) that carries both style
+packages, so nothing downloads Vale or its styles. `.github/vale/Dockerfile` is
+the one place the image is pinned, and Dependabot bumps it there.
 
 CI adds one check the hooks cannot: it builds the image and runs
 `test/smoke.sh` against it. A missing tool, or a Playwright or Bun version that
