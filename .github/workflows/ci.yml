@@ -128,6 +128,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: ./test/dependabot-auto-merge.sh && shellcheck test/dependabot-auto-merge.sh
       - run: shellcheck scripts/versions.sh scripts/build.sh scripts/smoke-local.sh test/smoke.sh test/readme-versions.sh
       - run: test/readme-versions.sh
 
