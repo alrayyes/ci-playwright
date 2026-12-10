@@ -107,6 +107,8 @@ refactor and a feature are two commits.
   `.bun-version`, because the floating Playwright tag carries whatever Bun is
   current. The `gh` version and checksum are build
   arguments and move by hand, together.
+- **The Docker CLI comes from `docker:cli`** in a named stage too, and only the
+  binary is copied. Dependabot bumps it.
 - **apt package versions are deliberately unpinned**, and DL3008 is off in
   `.hadolint.yaml` with the reason beside it. DL3002 is off too: the image runs
   as root on purpose, since `actions/checkout` breaks under a non-root user.

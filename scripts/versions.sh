@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prints the versions the Dockerfile's two named FROM lines carry, as KEY=value lines, so
+# Prints the versions the Dockerfile's playwright and bun FROM lines carry, as KEY=value lines, so
 # the build, the smoke test and the publish workflow all read one source.
 #   PLAYWRIGHT_VERSION  from mcr.microsoft.com/playwright:v<version>-<distro>
 #   BUN_VERSION         from oven/bun:<version>
