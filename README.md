@@ -3,8 +3,9 @@
 [![CI](https://github.com/alrayyes/ci-playwright/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/alrayyes/ci-playwright/actions/workflows/ci.yml)
 [![licence](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
 
-A prebuilt CI image with Playwright's Chromium, Bun, Node, git and gh, so a job
-stops running `bunx playwright install --with-deps chromium` on every run. That
+A prebuilt CI image with Playwright's Chromium, Bun, Node, git, gh and the
+Docker CLI, so a job stops running
+`bunx playwright install --with-deps chromium` on every run. That
 step costs minutes each time and sometimes hangs for ten.
 
 ```text
@@ -24,11 +25,18 @@ lists the tags that exist.
 | Bun                              | the version in the tag, from the Dockerfile                            |
 | node, npx                        | `actions/checkout` is a node program                                   |
 | git, gh                          | git trusts any directory, because the checkout belongs to another user |
+| `docker` (the CLI only)          | specs that `docker exec` into the app container                        |
 | unzip, imagemagick (`convert`)   | what the Playwright jobs already needed                                |
 | lcov, pipx                       | coverage reports without a network install in the job                  |
 | gcc, libc6-dev                   | cgo builds (`go build` with `CGO_ENABLED=1`) in the job                |
 | sudo, openssl, curl              | the rest of what a job otherwise installs                              |
 | `zstd`, `openssh-client`         | `actions/cache`, and git over ssh                                      |
+
+The Docker CLI only works where the job mounts a Docker socket. The image has
+no daemon, and no `buildx` or `compose` plugin. GitHub Actions
+[mounts the socket into every job container](https://github.com/actions/runner/blob/main/src/Runner.Worker/Container/ContainerInfo.cs)
+by itself. Another runner may need configuring to do it. Whoever can reach that
+socket controls the host's Docker, so only run code you trust where it's mounted.
 
 There is no Go. Keep `actions/setup-go` where a job needs it. The image runs as
 root, because `actions/checkout` breaks under a non-root user, and it is
@@ -96,7 +104,7 @@ gh attestation verify oci://ghcr.io/alrayyes/ci-playwright:<version> --repo alra
 
 Merge to `main`. The publish workflow builds the image, runs
 [`test/smoke.sh`](test/smoke.sh) against it and only then pushes both tags. The
-Playwright and Bun versions come from the Dockerfile's two `FROM` lines, and
+Playwright and Bun versions come from their `FROM` lines in the Dockerfile, and
 Dependabot raises the pull request that moves them. After it merges, bump
 `@playwright/test` in each consumer to the same version.
 

@@ -1,7 +1,7 @@
-# Three FROM lines, each one a thing Dependabot's Docker updater reads (it reads FROM lines
-# and no other). scripts/versions.sh reads the first two to derive the image tags and labels.
+# Four FROM lines, each one a thing Dependabot's Docker updater reads (it reads FROM lines
+# and no other). scripts/versions.sh reads bun and playwright to derive the image tags and labels.
 #
-# bun and playwright are named stages and only sources for the COPYs below, never the
+# bun, playwright and docker are named stages and only sources for the COPYs below, never the
 # final image. The final image starts from plain Ubuntu, because the Playwright image
 # carries Firefox and WebKit plus the libraries they need, roughly 1 GB nothing here
 # runs, and deleting them in a later layer would not give the space back (#36).
@@ -10,6 +10,9 @@ FROM oven/bun:1.4.5@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f1456
 # The tag must equal the consumers' @playwright/test version exactly, or Playwright
 # looks for browser builds that are not here. Chromium's builds come from this stage.
 FROM mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5 AS playwright
+
+# The Docker CLI, for specs that `docker exec` into the app container (#67).
+FROM docker:29.10.1-cli@sha256:960ff7847fdf81be967b26b92fb38d89a2c887452d9c4e235e82b39737183967 AS docker
 
 # Same Ubuntu release as the Playwright image above (noble), so the browser builds
 # copied across find the libraries they were built against.
@@ -56,6 +59,10 @@ COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 # The official image ships bunx as a symlink to bun, and consumers call it.
 RUN ln -s /usr/local/bin/bun /usr/local/bin/bunx
 
+# The static client binary alone. The buildx and compose plugins beside it are about
+# 100 MB nothing here runs, and there is no daemon: a job mounts a socket for that.
+COPY --from=docker /usr/local/bin/docker /usr/local/bin/docker
+
 # Node, npm and npx from the Playwright image, so they are the version that image
 # was tested with. npm and npx are symlinks into the module, kept as symlinks.
 COPY --from=playwright /usr/bin/node /usr/bin/node
@@ -97,7 +104,7 @@ ARG IMAGE_VERSION
 LABEL io.playwright.version="${PLAYWRIGHT_VERSION}" \
       org.opencontainers.image.version="${IMAGE_VERSION}" \
       org.opencontainers.image.source="https://github.com/alrayyes/ci-playwright" \
-      org.opencontainers.image.description="Playwright's Chromium, Bun, Node, git and gh for CI jobs" \
+      org.opencontainers.image.description="Playwright's Chromium, Bun, Node, git, gh and the Docker CLI for CI jobs" \
       org.opencontainers.image.licenses="GPL-3.0-or-later"
 
 # Root, deliberately: this is built to be a CI job's own `container:`, and
