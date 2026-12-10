@@ -33,9 +33,10 @@ lists the tags that exist.
 | `zstd`, `openssh-client`         | `actions/cache`, and git over ssh                                      |
 
 The Docker CLI only works where the job mounts a Docker socket. The image has
-no daemon, and no `buildx` or `compose` plugin. Whoever can reach that socket
-controls the host's Docker, so mount it only where you trust the code the job
-runs.
+no daemon, and no `buildx` or `compose` plugin. GitHub Actions
+[mounts the socket into every job container](https://github.com/actions/runner/blob/main/src/Runner.Worker/Container/ContainerInfo.cs)
+by itself. Another runner may need configuring to do it. Whoever can reach that
+socket controls the host's Docker, so only run code you trust where it's mounted.
 
 There is no Go. Keep `actions/setup-go` where a job needs it. The image runs as
 root, because `actions/checkout` breaks under a non-root user, and it is
@@ -103,7 +104,7 @@ gh attestation verify oci://ghcr.io/alrayyes/ci-playwright:<version> --repo alra
 
 Merge to `main`. The publish workflow builds the image, runs
 [`test/smoke.sh`](test/smoke.sh) against it and only then pushes both tags. The
-Playwright and Bun versions come from the Dockerfile's two `FROM` lines, and
+Playwright and Bun versions come from their `FROM` lines in the Dockerfile, and
 Dependabot raises the pull request that moves them. After it merges, bump
 `@playwright/test` in each consumer to the same version.
 

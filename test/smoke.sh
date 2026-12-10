@@ -34,7 +34,7 @@ done
 # plugins are 100 MB nothing here runs.
 check "docker is on PATH" in_image "command -v docker"
 check "docker --version runs" in_image "docker --version"
-check "no docker CLI plugins" in_image "! ls /usr/local/libexec/docker/cli-plugins /usr/libexec/docker/cli-plugins 2>/dev/null | grep -q ."
+check "no compose or buildx plugin" in_image "! docker compose version && ! docker buildx version"
 # What cgo needs: a C compiler and the libc headers (#26). Go itself is the
 # consumer's; compiling a program that includes the two headers cgo failed on is
 # the part the image owns.

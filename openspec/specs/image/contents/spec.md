@@ -52,5 +52,5 @@ or `compose` plugin. Reaching a daemon needs a socket the job mounts.
 - **THEN** it prints a version and exits 0
 
 #### Scenario: No plugins
-- **WHEN** the CLI plugin directories are listed
-- **THEN** they hold nothing
+- **WHEN** the image runs `docker compose version` or `docker buildx version`
+- **THEN** both fail
