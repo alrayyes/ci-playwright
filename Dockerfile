@@ -9,7 +9,7 @@ FROM oven/bun:1.4.5@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f1456
 
 # The tag must equal the consumers' @playwright/test version exactly, or Playwright
 # looks for browser builds that are not here. Chromium's builds come from this stage.
-FROM mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5 AS playwright
+FROM mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe AS playwright
 
 # The Docker CLI, for specs that `docker exec` into the app container (#67).
 FROM docker:29.10.1-cli@sha256:960ff7847fdf81be967b26b92fb38d89a2c887452d9c4e235e82b39737183967 AS docker
@@ -65,8 +65,8 @@ COPY --from=docker /usr/local/bin/docker /usr/local/bin/docker
 
 # Node, npm and npx from the Playwright image, so they are the version that image
 # was tested with. npm and npx are symlinks into the module, kept as symlinks.
-COPY --from=playwright /usr/bin/node /usr/bin/node
-COPY --from=playwright /usr/lib/node_modules/npm /usr/lib/node_modules/npm
+COPY --from=playwright /usr/local/bin/node /usr/bin/node
+COPY --from=playwright /usr/local/lib/node_modules/npm /usr/lib/node_modules/npm
 RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/bin/npm && \
     ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/bin/npx
 
