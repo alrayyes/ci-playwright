@@ -16,7 +16,7 @@ FROM docker:29.10.2-cli@sha256:cc8dfc3346c62e18fef4a763004e6a4a09edbe23c2796b5a5
 
 # Same Ubuntu release as the Playwright image above (noble), so the browser builds
 # copied across find the libraries they were built against.
-FROM ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
